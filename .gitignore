@@ -1,0 +1,27 @@
+# build
+target/
+node_modules/
+dist/
+*.class
+*.jar
+!lib/*.jar
+
+# runtime data
+data/
+logs/
+*.log
+*.pid
+
+# IDE
+.idea/
+*.iml
+.vscode/
+.settings/
+.project
+.classpath
+.DS_Store
+
+# misc
+*.swp
+*.swo
+.env.local
