@@ -1,0 +1,80 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: servicecloud-open
+  profiles:
+    default: local
+  datasource:
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/servicecloud?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: servicecloud
+    password: ServiceCloud@2026
+    hikari:
+      maximum-pool-size: 10
+      minimum-idle: 2
+  flyway:
+    # 共享库一期: 表结构变更统一由 iam 服务的 Flyway 管理, 本服务禁用;
+    # 数据库拆分后启用本服务独立 Flyway(迁移文件从 iam 的 V2-V5 迁出)
+    enabled: false
+  cloud:
+    nacos:
+      discovery:
+        enabled: false
+
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    path: /open/docs
+
+mybatis-plus:
+  global-config:
+    banner: false
+    db-config:
+      logic-delete-field: deleted
+      logic-delete-value: 1
+      logic-not-delete-value: 0
+  configuration:
+    map-underscore-to-camel-case: true
+
+servicecloud:
+  worker-id: 4
+  security:
+    jwt-secret: ServiceCloud@2026!JWT-Secret-Dev-Only-Change-Me
+    internal-token: ServiceCloud-Internal-Token-2026
+  cache:
+    type: redis
+    redis-address: redis://127.0.0.1:6379
+  lock:
+    type: redis
+  eventbus:
+    type: local
+  zk:
+    enabled: false
+  push:
+    url: http://127.0.0.1:9090
+  services:
+    ticket:
+      url: http://127.0.0.1:8082
+    iam:
+      url: http://127.0.0.1:8081
+  open:
+    aes-key: ServiceCloud@OpenPlatform#2026
+    sign-valid-seconds: 300
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    com.servicecloud: info
+  pattern:
+    console: "%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level [%X{traceId}] %logger{36} - %msg%n"
