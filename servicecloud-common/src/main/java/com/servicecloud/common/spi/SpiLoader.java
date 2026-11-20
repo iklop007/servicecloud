@@ -1,5 +1,6 @@
 package com.servicecloud.common.spi;
 
+import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Map;
@@ -64,5 +65,38 @@ public final class SpiLoader {
         return loadAll(type).stream()
                 .sorted(Comparator.comparing(o -> o.getClass().getAnnotation(Spi.class).value()))
                 .toList();
+    }
+
+    /**
+     * 只做类发现, 不实例化(供 Spring 容器场景使用):
+     * ServiceLoader 的迭代器在 next() 时就会实例化, 且要求无参构造, 而需要依赖注入的
+     * 实现类(如 Agent 工具)无法满足; 因此直接解析 META-INF/services 文件拿类名,
+     * 再由 Spring 按类型解析实例(与 Dubbo 的 Spring ExtensionFactory 同思路)
+     */
+    @SuppressWarnings("unchecked")
+    public static <T> List<Class<? extends T>> loadAllClasses(Class<T> type) {
+        try {
+            String resource = "META-INF/services/" + type.getName();
+            List<Class<? extends T>> classes = new ArrayList<>();
+            var resources = type.getClassLoader().getResources(resource);
+            while (resources.hasMoreElements()) {
+                try (var reader = new java.io.BufferedReader(
+                        new java.io.InputStreamReader(resources.nextElement().openStream(),
+                                java.nio.charset.StandardCharsets.UTF_8))) {
+                    String line;
+                    while ((line = reader.readLine()) != null) {
+                        line = line.trim();
+                        if (line.isEmpty() || line.startsWith("#")) {
+                            continue;
+                        }
+                        classes.add((Class<? extends T>) Class.forName(line, false, type.getClassLoader()));
+                    }
+                }
+            }
+            classes.sort(Comparator.comparing(c -> c.getAnnotation(Spi.class).value()));
+            return classes;
+        } catch (java.io.IOException | ClassNotFoundException e) {
+            throw new IllegalStateException("load spi classes failed: " + type.getName(), e);
+        }
     }
 }

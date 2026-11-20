@@ -1,0 +1,4 @@
+com.servicecloud.agent.tool.TicketQueryTool
+com.servicecloud.agent.tool.TicketCreateTool
+com.servicecloud.agent.tool.SlaQueryTool
+com.servicecloud.agent.tool.KnowledgeSearchTool

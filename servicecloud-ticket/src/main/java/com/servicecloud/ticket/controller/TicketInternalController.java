@@ -2,7 +2,9 @@ package com.servicecloud.ticket.controller;
 
 import com.servicecloud.common.core.PageResult;
 import com.servicecloud.common.core.R;
+import com.servicecloud.ticket.dto.TicketCreateRequest;
 import com.servicecloud.ticket.dto.TicketQuery;
+import com.servicecloud.ticket.entity.TicketCategory;
 import com.servicecloud.ticket.service.TicketService;
 import com.servicecloud.ticket.vo.TicketDetailVO;
 import com.servicecloud.ticket.vo.TicketVO;
@@ -15,6 +17,7 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -54,5 +57,23 @@ public class TicketInternalController {
         query.setPage(page);
         query.setSize(size);
         return R.ok(ticketService.page(query));
+    }
+
+    /** 供 Agent 创建工单(无登录态, 渠道标记为 API, 创建人记为助手) */
+    @PostMapping
+    public R<Long> create(@RequestBody TicketCreateRequest request) {
+        return R.ok(ticketService.create(request));
+    }
+
+    /** 供 Agent 查询工单概况 */
+    @GetMapping("/stats")
+    public R<Map<String, Object>> stats() {
+        return R.ok(ticketService.stats());
+    }
+
+    /** 供 Agent 获取工单分类(智能分类建议) */
+    @GetMapping("/categories")
+    public R<List<TicketCategory>> categories() {
+        return R.ok(ticketService.categories());
     }
 }
