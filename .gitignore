@@ -25,3 +25,6 @@ logs/
 *.swp
 *.swo
 .env.local
+
+# go binary
+gateway/servicecloud-gateway
