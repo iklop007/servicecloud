@@ -27,6 +27,17 @@
 | 接入网关 | Go 实现：反向代理、WebSocket 推送 Hub、令牌桶限流、前端静态托管 |
 | 工程化 | Flyway DDL 收敛至 iam、统一响应/异常体系、雪花 ID、生产/开发双 profile、K8s 编排、冒烟自检脚本 |
 
+## 界面预览
+
+<div align="center">
+  <img src="docs/images/dashboard.png" width="49%" alt="工作台" />
+  <img src="docs/images/tickets.png" width="49%" alt="工单中心" />
+  <img src="docs/images/workflow.png" width="49%" alt="流程中心" />
+  <img src="docs/images/open-platform.png" width="49%" alt="开放平台" />
+  <img src="docs/images/assistant.png" width="49%" alt="智能助手" />
+  <img src="docs/images/tenants.png" width="49%" alt="租户管理" />
+</div>
+
 ## 快速启动
 
 ### 1. 依赖准备(本地开发)
