@@ -31,8 +31,12 @@ public class TenantContextInterceptor implements HandlerInterceptor {
             return true;
         }
 
-        if (user.isPlatformAdmin() && headerTenant != null && !headerTenant.isBlank()) {
-            TenantContext.set(parse(headerTenant), null);
+        if (user.isPlatformAdmin()) {
+            // 平台管理员: 默认不设置上下文(null = 全量视角, 拦截器跳过注入);
+            // 携带 X-Tenant-Id 时切换为租户视角
+            if (headerTenant != null && !headerTenant.isBlank()) {
+                TenantContext.set(parse(headerTenant), null);
+            }
         } else {
             TenantContext.set(user.getTenantId(), null);
         }

@@ -11,7 +11,7 @@
 
 - MySQL 8 本地实例, 执行 `scripts/mysql-init.sql` 初始化库与账号
 - Redis 本地实例(默认 6379, 无密码)
-- JDK 17 / Maven 3.8+ / Go 1.20+ / Node 18+
+- JDK 17 / Maven 3.8+ / Go 1.27+ / Node 18+
 
 ### 2. 启动
 
@@ -89,7 +89,7 @@ servicecloud-open      开放平台: 应用管理/AK-SK 签名鉴权/防重放/�
 servicecloud-agent     AI 助手: Agent 编排/工具 SPI 插件/SSE 流式/LLM 双适配器(mock|claude)
 gateway                Go 接入网关: 反向代理/WebSocket Hub/限流/静态托管
 saas-web               Vue3 管理端
-deploy/                docker-compose(生产全栈) 与 K8s 部署编排
+deploy/                docker-compose(基础设施) 与 K8s 部署编排
 ```
 
 ## 更新日志

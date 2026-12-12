@@ -45,5 +45,4 @@ public interface TicketMapper extends BaseMapper<Ticket> {
             """)
     List<Ticket> selectSlaDue(@Param("now") LocalDateTime now);
 
-    long countActive();
 }

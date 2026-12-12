@@ -1,0 +1,16 @@
+# 生产环境变量样例(脱敏), 实际值由密钥管理系统注入
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: servicecloud-config
+  namespace: servicecloud
+data:
+  MYSQL_HOST: sc-mysql
+  MYSQL_USER: servicecloud
+  REDIS_HOST: sc-redis
+  NACOS_ADDR: sc-nacos:8848
+  ZK_ADDR: sc-zookeeper:2181
+  KAFKA_ADDR: sc-kafka:9092
+  OPEN_AES_KEY: change-me-32-bytes-secret
+  # 敏感密钥建议使用 Secret + envFrom(secretRef), 不要放 ConfigMap
+  # MYSQL_PASSWORD / JWT_SECRET / INTERNAL_TOKEN 见 servicecloud-secret.yaml(不进库)

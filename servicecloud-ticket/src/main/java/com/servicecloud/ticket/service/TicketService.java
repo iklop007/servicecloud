@@ -63,6 +63,7 @@ public class TicketService {
     private final EventPublisher eventPublisher;
     private final PushGatewayClient pushClient;
     private final WorkflowClient workflowClient;
+    private final HotKeyLocalCache hotKeyLocalCache;
 
     public PageResult<TicketVO> page(TicketQuery query) {
         return searchService.search(query);
@@ -224,8 +225,12 @@ public class TicketService {
         if (tenantId == null) {
             throw new BizException(ErrorCode.FORBIDDEN, "缺少租户上下文");
         }
-        return categoryMapper.selectList(new LambdaQueryWrapper<TicketCategory>()
-                .orderByAsc(TicketCategory::getSort));
+        // 分类列表是高频只读数据(新建工单表单/列表筛选), 走热Key前置缓存:
+        // 高频时命中 JVM 本地(1s TTL), 低频时走 Redis 读穿
+        return hotKeyLocalCache.getOrLoad("ticket:cate:hot", "ticket:cate:list:" + tenantId,
+                List.class, Duration.ofMinutes(5),
+                () -> categoryMapper.selectList(new LambdaQueryWrapper<TicketCategory>()
+                        .orderByAsc(TicketCategory::getSort)));
     }
 
     // ---------------- 内部方法 ----------------

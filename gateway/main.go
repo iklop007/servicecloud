@@ -50,8 +50,10 @@ var (
 		"/api/categories": "http://127.0.0.1:8082",
 		"/api/workflow": "http://127.0.0.1:8083",
 		"/api/console": "http://127.0.0.1:8084",
-		"/open":        "http://127.0.0.1:8084",
-		"/api/agent":   "http://127.0.0.1:8085",
+		// 开放 API 仅在 /open/v1 与 /open/docs(swagger) 下, 避免前缀过宽吞掉前端路由
+		"/open/v1":   "http://127.0.0.1:8084",
+		"/open/docs": "http://127.0.0.1:8084",
+		"/api/agent": "http://127.0.0.1:8085",
 	}
 )
 
@@ -438,18 +440,33 @@ func itoa(n int64) string {
 
 // ---------------- 静态资源 ----------------
 
+// 定位前端构建产物: 依次尝试仓库内相对路径与可执行文件相对路径,
+// 兼容从仓库根目录(scripts/start-local.sh)与 gateway 目录两种启动方式
+func resolveDist() string {
+	candidates := []string{"saas-web/dist", "../saas-web/dist", "dist"}
+	for _, path := range candidates {
+		if info, err := os.Stat(path); err == nil && info.IsDir() {
+			return path
+		}
+	}
+	return ""
+}
+
 func serveStatic(router *gin.Engine) {
-	dist := "../saas-web/dist"
-	if _, err := os.Stat(dist); err != nil {
-		log.Printf("frontend dist not found (%s), static serving disabled", dist)
+	dist := resolveDist()
+	if dist == "" {
+		log.Printf("frontend dist not found, static serving disabled (run scripts/build.sh first)")
 		return
 	}
+	log.Printf("serving frontend dist: %s", dist)
 	router.Static("/assets", dist+"/assets")
 	router.StaticFile("/favicon.ico", dist+"/favicon.ico")
-	// SPA fallback
+	// SPA fallback(前端路由经 history 模式, 刷新时回落到 index.html)
 	router.NoRoute(func(c *gin.Context) {
-		if c.Request.Method == http.MethodGet && !strings.HasPrefix(c.Request.URL.Path, "/api") &&
-			!strings.HasPrefix(c.Request.URL.Path, "/open") && !strings.HasPrefix(c.Request.URL.Path, "/internal") {
+		path := c.Request.URL.Path
+		if c.Request.Method == http.MethodGet && !strings.HasPrefix(path, "/api") &&
+			!strings.HasPrefix(path, "/open/v1") && !strings.HasPrefix(path, "/open/docs") &&
+			!strings.HasPrefix(path, "/internal") && !strings.HasPrefix(path, "/ws") {
 			c.File(dist + "/index.html")
 			return
 		}

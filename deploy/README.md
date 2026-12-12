@@ -5,7 +5,7 @@
 | 环境 | 基础设施 | 配置 profile |
 |---|---|---|
 | 本地开发 | 宿主机 MySQL/Redis(brew services) | local(默认) |
-| 测试/生产 | docker-compose 全栈 | prod |
+| 测试 | docker-compose 基础设施编排 | prod |
 
 ## 生产 profile 切换要点(application-prod.yml)
 

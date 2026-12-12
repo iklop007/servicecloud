@@ -16,6 +16,8 @@ import com.servicecloud.iam.entity.SysUser;
 import com.servicecloud.iam.mapper.SysRoleMapper;
 import com.servicecloud.iam.mapper.SysTenantMapper;
 import com.servicecloud.iam.mapper.SysUserMapper;
+import com.servicecloud.iam.mapper.SysUserRoleMapper;
+import com.servicecloud.iam.entity.SysUserRole;
 import com.servicecloud.iam.vo.TenantVO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -35,6 +37,7 @@ public class TenantService {
     private final SysTenantMapper tenantMapper;
     private final SysRoleMapper roleMapper;
     private final SysUserMapper userMapper;
+    private final SysUserRoleMapper userRoleMapper;
     private final IdentifierGenerator idGenerator;
     private final BCryptPasswordEncoder passwordEncoder;
 
@@ -71,8 +74,8 @@ public class TenantService {
         tenant.setPhone(request.getPhone());
         tenantMapper.insert(tenant);
 
-        initRoles(tenantId);
-        initAdminUser(tenantId, request.getCode());
+        Long tenantAdminRoleId = initRoles(tenantId);
+        initAdminUser(tenantId, request.getCode(), tenantAdminRoleId);
         return tenantId;
     }
 
@@ -105,12 +108,13 @@ public class TenantService {
         return toVO(requireTenant(tenantId));
     }
 
-    private void initRoles(Long tenantId) {
+    private Long initRoles(Long tenantId) {
         String[][] roles = {
                 {"TENANT_ADMIN", "租户管理员", "租户内最高权限, 可管理用户与配置"},
                 {"MANAGER", "服务主管", "负责工单审批与服务质量监管"},
                 {"AGENT", "客服专员", "负责工单处理"}
         };
+        Long tenantAdminRoleId = null;
         for (String[] role : roles) {
             SysRole r = new SysRole();
             r.setTenantId(tenantId);
@@ -118,10 +122,14 @@ public class TenantService {
             r.setName(role[1]);
             r.setDescription(role[2]);
             roleMapper.insert(r);
+            if ("TENANT_ADMIN".equals(role[0])) {
+                tenantAdminRoleId = r.getId();
+            }
         }
+        return tenantAdminRoleId;
     }
 
-    private void initAdminUser(Long tenantId, String tenantCode) {
+    private void initAdminUser(Long tenantId, String tenantCode, Long tenantAdminRoleId) {
         SysUser admin = new SysUser();
         admin.setTenantId(tenantId);
         admin.setAccount(tenantCode + "_admin");
@@ -129,6 +137,13 @@ public class TenantService {
         admin.setStatus(1);
         admin.setPassword(passwordEncoder.encode(DEFAULT_ADMIN_PASSWORD));
         userMapper.insert(admin);
+
+        // 绑定租户管理员角色, 否则新租户管理员登录后无任何权限
+        SysUserRole ur = new SysUserRole();
+        ur.setTenantId(tenantId);
+        ur.setUserId(admin.getId());
+        ur.setRoleId(tenantAdminRoleId);
+        userRoleMapper.insert(ur);
     }
 
     private SysTenant requireTenant(Long id) {

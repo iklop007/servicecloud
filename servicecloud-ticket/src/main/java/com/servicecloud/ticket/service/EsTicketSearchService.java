@@ -55,11 +55,29 @@ public class EsTicketSearchService implements TicketSearchService {
             result.setTotal(response.hits().total() == null ? 0 : response.hits().total().value());
             result.setRecords(records);
             return result;
-        } catch (IOException e) {
+        } catch (Exception e) {
             // ES 故障降级到 MySQL 检索, 保证可用性(检索质量下降但不中断业务)
             log.error("es search failed, fallback to mysql", e);
-            throw new IllegalStateException("es unavailable", e);
+            return searchViaMysql(query);
         }
+    }
+
+    /** MySQL 降级检索(与 MysqlTicketSearchService 一致的查询语义) */
+    private PageResult<TicketVO> searchViaMysql(TicketQuery query) {
+        long offset = (query.getPage() - 1) * query.getSize();
+        List<Ticket> tickets = ticketMapper.search(
+                query.getKeyword(), query.getStatus(), query.getPriority(),
+                query.getCategoryId(), query.getAssigneeId(), query.getCreatorId(),
+                offset, query.getSize());
+        long total = ticketMapper.countSearch(
+                query.getKeyword(), query.getStatus(), query.getPriority(),
+                query.getCategoryId(), query.getAssigneeId(), query.getCreatorId());
+        PageResult<TicketVO> result = new PageResult<>();
+        result.setPage(query.getPage());
+        result.setSize(query.getSize());
+        result.setTotal(total);
+        result.setRecords(tickets.stream().map(TicketConverter::toVO).toList());
+        return result;
     }
 
     @Override

@@ -4,7 +4,7 @@
       <el-input v-model="keyword" placeholder="租户编码/名称" clearable style="width: 240px" />
       <el-button type="primary" @click="load">查询</el-button>
       <div style="flex: 1"></div>
-      <el-button type="primary" @click="createVisible = true">开通租户</el-button>
+      <el-button type="primary" @click="openCreate">开通租户</el-button>
     </div>
     <el-table :data="records" size="small">
       <el-table-column prop="code" label="租户编码" width="140" />
@@ -86,6 +86,12 @@ const load = async () => {
   const r = await tenantApi.page({ keyword: keyword.value, page: page.value, size: size.value })
   records.value = r.data?.records || []
   total.value = Number(r.data?.total || 0)
+}
+
+const openCreate = () => {
+  editingId.value = ''
+  Object.assign(form, { code: '', name: '', plan: 'PRO', contact: '', phone: '' })
+  createVisible.value = true
 }
 
 const openEdit = (row: any) => {

@@ -7,7 +7,7 @@
         <el-menu-item index="/dashboard">工作台</el-menu-item>
         <el-menu-item index="/tickets">工单中心</el-menu-item>
         <el-menu-item index="/workflow">流程中心</el-menu-item>
-        <el-menu-item index="/open">开放平台</el-menu-item>
+        <el-menu-item index="/open-platform">开放平台</el-menu-item>
         <el-menu-item index="/assistant">智能助手</el-menu-item>
         <el-menu-item index="/users">用户与角色</el-menu-item>
         <el-menu-item index="/audit">审计日志</el-menu-item>

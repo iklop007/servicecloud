@@ -1,0 +1,41 @@
+# 生产配置样例(ticket), 其余服务同构: 端口与 workerId 不同
+# 敏感值一律经环境变量注入(见 deploy/k8s 的 servicecloud-config ConfigMap 约定)
+spring:
+  datasource:
+    url: jdbc:mysql://${MYSQL_HOST:sc-mysql}:3306/servicecloud?useUnicode=true&characterEncoding=utf8&serverTimezone=Asia/Shanghai&useSSL=false
+    username: ${MYSQL_USER:servicecloud}
+    password: ${MYSQL_PASSWORD}
+  cloud:
+    nacos:
+      discovery:
+        enabled: true
+        server-addr: ${NACOS_ADDR:sc-nacos:8848}
+
+servicecloud:
+  security:
+    jwt-secret: ${JWT_SECRET}
+    internal-token: ${INTERNAL_TOKEN}
+  cache:
+    type: redis
+    redis-address: redis://${REDIS_HOST:sc-redis}:6379
+  lock:
+    type: redis
+  eventbus:
+    type: kafka
+  zk:
+    enabled: true
+    address: ${ZK_ADDR:sc-zookeeper:2181}
+
+spring.kafka:
+  bootstrap-servers: ${KAFKA_ADDR:sc-kafka:9092}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,prometheus,metrics
+
+server:
+  shutdown: graceful
+  lifecycle:
+    timeout-per-shutdown-phase: 20s

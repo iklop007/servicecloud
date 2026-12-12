@@ -89,10 +89,13 @@ public class OpenApiAuthFilter extends OncePerRequestFilter {
             throw new BizException(ErrorCode.SIGN_EXPIRED);
         }
 
-        // 2. 应用有效性校验
+        // 2. 应用有效性校验(不存在与禁用区分错误码, 便于调用方定位)
         OpenApp app = appMapper.selectByAppKey(appKey);
-        if (app == null || app.getStatus() == null || app.getStatus() != 1) {
+        if (app == null) {
             throw new BizException(ErrorCode.APP_NOT_FOUND);
+        }
+        if (app.getStatus() == null || app.getStatus() != 1) {
+            throw new BizException(ErrorCode.APP_DISABLED);
         }
         String appSecret = com.servicecloud.common.util.AesUtils.decrypt(app.getAppSecret(), aesKey);
 
