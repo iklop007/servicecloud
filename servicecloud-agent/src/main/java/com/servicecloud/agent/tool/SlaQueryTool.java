@@ -36,9 +36,10 @@ public class SlaQueryTool implements AgentTool {
     public ToolResult execute(Map<String, Object> args, ToolContext context) {
         try {
             Map<String, Object> stats = ticketClient.stats().getData();
-            long breached = ((Number) stats.getOrDefault("breached", 0)).longValue();
-            long pending = ((Number) stats.getOrDefault("pending", 0)).longValue();
-            long total = ((Number) stats.getOrDefault("total", 0)).longValue();
+            // Feign 响应经全局 Jackson 配置(Long→String)序列化, 数值以字符串到达
+            long breached = Long.parseLong(String.valueOf(stats.getOrDefault("breached", 0)));
+            long pending = Long.parseLong(String.valueOf(stats.getOrDefault("pending", 0)));
+            long total = Long.parseLong(String.valueOf(stats.getOrDefault("total", 0)));
             return ToolResult.ok(String.format(
                     "当前租户工单概况: 共 %d 单, 待处理 %d 单, SLA 超时 %d 单%s",
                     total, pending, breached,

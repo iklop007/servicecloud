@@ -68,7 +68,7 @@ check "错误签名被拒(401)" $([ "$BAD_CODE" = "401" ]; echo $?)
 
 echo "==> 4. Agent SSE"
 AGENT_OUT=$(curl -s -N -m 40 -X POST $BASE/api/agent/chat -H "Authorization: Bearer $WW_TOKEN" \
-    -H 'Content-Type: application/json' -d '{"message":"查一下SLA概况"}' | grep -c "event: done")
+    -H 'Content-Type: application/json' -d '{"message":"查一下SLA概况"}' | grep -c "event:done")
 check "Agent 对话完成(done 事件)" $([ "$AGENT_OUT" -ge 1 ]; echo $?)
 
 echo ""
