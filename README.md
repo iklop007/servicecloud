@@ -1,9 +1,31 @@
 # ServiceCloud 智服云 · 企业级智能服务中台
 
+![Java](https://img.shields.io/badge/Java-17-ED8B00?logo=openjdk&logoColor=white)
+![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3-6DB33F?logo=springboot&logoColor=white)
+![Spring Cloud](https://img.shields.io/badge/Spring%20Cloud-2023-6DB33F?logo=spring&logoColor=white)
+![Go](https://img.shields.io/badge/Go-1.27-00ADD8?logo=go&logoColor=white)
+![Vue](https://img.shields.io/badge/Vue-3.4-4FC08D?logo=vuedotjs&logoColor=white)
+![MySQL](https://img.shields.io/badge/MySQL-8-4479A1?logo=mysql&logoColor=white)
+![Redis](https://img.shields.io/badge/Redis-7-DC382D?logo=redis&logoColor=white)
+
 面向企业客服/ITSM 场景的多租户 SaaS 平台：以工单管理为核心，覆盖服务请求、审批流转、SLA 保障、开放 API 与 AI 智能助手，帮助企业构建标准化的服务运营体系。
 
 - **技术栈**: Java 17 + Spring Boot 3.3 + Spring Cloud + MyBatis-Plus + Redis + MySQL 8 / Go 1.27(接入网关) / Vue3 + Element Plus
 - **当前版本**: 1.3.0-SNAPSHOT
+
+## 项目亮点
+
+| 领域 | 实现 |
+|---|---|
+| 多租户 | 共享库共享表 + `tenant_id` 行级隔离，SQL 拦截器自动改写；平台级/租户级表分治；套餐配额控制 |
+| 统一身份 | JWT + RBAC，租户开通流程(角色自动绑定)，支持平台管理员跨租户视角切换 |
+| 工单中心 | 状态机流转、SLA 巡检(Leader 选举调度)、MySQL/ES 检索抽象、热 Key 缓存 |
+| 工作流引擎 | JSON DSL 流程定义，审批(含或签)、超时催办，与工单状态双向联动 |
+| 开放平台 | AK/SK 签名鉴权(HMAC-SHA256)、时间戳 + Nonce 防重放、配额限流、调用审计 |
+| AI 智能助手 | Agent 编排(多轮记忆 + 工具调用)、工具 SPI 插件化、SSE 流式输出、mock/Claude 双适配器 |
+| 基础设施抽象 | 缓存(本地 Caffeine/Redis 双实现)/分布式锁/幂等/限流/事件总线/审计/Leader 选举，均可按 profile 切换实现 |
+| 接入网关 | Go 实现：反向代理、WebSocket 推送 Hub、令牌桶限流、前端静态托管 |
+| 工程化 | Flyway DDL 收敛至 iam、统一响应/异常体系、雪花 ID、生产/开发双 profile、K8s 编排、冒烟自检脚本 |
 
 ## 快速启动
 
@@ -90,6 +112,8 @@ servicecloud-agent     AI 助手: Agent 编排/工具 SPI 插件/SSE 流式/LLM 
 gateway                Go 接入网关: 反向代理/WebSocket Hub/限流/静态托管
 saas-web               Vue3 管理端
 deploy/                docker-compose(基础设施) 与 K8s 部署编排
+scripts/               构建/启停/冒烟自检/MySQL 初始化/开放平台签名示例
+docs/                  架构与设计文档
 ```
 
 ## 更新日志
@@ -101,4 +125,4 @@ deploy/                docker-compose(基础设施) 与 K8s 部署编排
 
 ## License
 
-内部项目, 保留所有权利。
+本项目为求职演示作品, 代码保留所有权利。演示账号、示例数据与密钥仅供本地学习体验使用, 请勿用于生产环境。
